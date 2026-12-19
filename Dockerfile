@@ -1,10 +1,14 @@
+
 FROM jkaninda/nginx-php-fpm:8.4
 
 WORKDIR /var/www/html
 
+
 COPY composer.json composer.lock ./
 
+# Installer les dépendances de production
 RUN composer install \
+    --no-dev \
     --no-scripts \
     --no-autoloader \
     --prefer-dist \
@@ -14,20 +18,20 @@ COPY . .
 
 
 RUN mkdir -p \
-        storage/framework/cache/data \
-        storage/framework/sessions \
-        storage/framework/views \
-        storage/logs \
-        bootstrap/cache \
-    && chown -R www-data:www-data /var/www/html \
-    bootstrap/cache
-
-RUN chown -R www-data:www-data /var/www/html/storage
-RUN chown -R www-data:www-data /var/www/html/bootstrap/cache
-RUN chmod 777 /var/www/html/storage
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
 
-RUN composer dump-autoload --optimize --no-interaction
+RUN composer dump-autoload \
+    --optimize \
+    --no-dev \
+    --no-interaction
+
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
@@ -36,4 +40,5 @@ ENV APP_ENV=production \
     SESSION_DRIVER=file \
     QUEUE_CONNECTION=sync
 
+# Port HTTP
 EXPOSE 80
