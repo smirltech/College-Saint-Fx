@@ -12,27 +12,32 @@ RUN composer install \
     --no-scripts \
     --no-autoloader \
     --prefer-dist \
-    --no-interaction
+    --no-interaction \
+    --no-progress
 
  
 COPY . .
-
  
 RUN mkdir -p \
     storage/framework/cache/data \
     storage/framework/sessions \
     storage/framework/views \
     storage/logs \
-    bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
+    bootstrap/cache
 
+ 
+RUN chown -R www-data:www-data \
+    storage \
+    bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
  
 RUN composer dump-autoload \
     --no-dev \
     --optimize \
     --no-interaction
 
+
+RUN composer clear-cache
  
 ENV APP_ENV=production \
     APP_DEBUG=false \
@@ -41,5 +46,4 @@ ENV APP_ENV=production \
     SESSION_DRIVER=file \
     QUEUE_CONNECTION=sync
 
- 
 EXPOSE 80
